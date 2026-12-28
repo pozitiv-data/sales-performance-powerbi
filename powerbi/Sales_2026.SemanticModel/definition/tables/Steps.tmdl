@@ -1,0 +1,26 @@
+table Steps
+	lineageTag: dcecd052-25cc-448a-8567-7f1f8da9d4cc
+
+	column Step
+		dataType: string
+		lineageTag: a92eb43b-1dc8-4f5c-852b-b3a35424d9c8
+		summarizeBy: none
+		sourceColumn: [Step]
+		sortByColumn: 'Step No'
+
+	column 'Step No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b379f065-53cb-4cae-aa51-687a5768cac3
+		summarizeBy: none
+		sourceColumn: [Step No]
+
+	partition Steps = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Step", STRING, "Step No", INTEGER,
+				    {{"List price", 1}, {"Discounts", 2}, {"Net sales", 3}, {"Cost", 4}, {"Gross profit", 5}}
+				)
+

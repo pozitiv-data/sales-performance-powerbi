@@ -1,0 +1,105 @@
+table Sales
+	lineageTag: 7bfef69d-fabf-415c-9300-0ea6e945fdd4
+
+	column OrderDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 277fed87-8ee2-4b8c-8caa-d7f3308b8b9e
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OrderID
+		dataType: string
+		lineageTag: 1470aca2-e72b-4d94-8566-8b86b89f2dc7
+		summarizeBy: none
+		sourceColumn: OrderID
+
+	column Region
+		dataType: string
+		isHidden
+		lineageTag: 3f66d786-3112-4f93-9b16-c0d1fc5b790d
+		summarizeBy: none
+		sourceColumn: Region
+
+	column City
+		dataType: string
+		lineageTag: fd71106b-56c5-4a78-8f94-f33b3bbd2b73
+		summarizeBy: none
+		sourceColumn: City
+
+	column Channel
+		dataType: string
+		lineageTag: 0b1f9488-df78-4c03-95e6-da919ba849d9
+		summarizeBy: none
+		sourceColumn: Channel
+
+	column SKU
+		dataType: string
+		isHidden
+		lineageTag: 4cd516db-975d-4a23-b1de-c60fe3f3e3cc
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Qty
+		dataType: int64
+		formatString: #,0
+		lineageTag: ccc89758-d988-41be-be06-fc6120c8460f
+		summarizeBy: none
+		sourceColumn: Qty
+
+	column UnitPrice
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 731c0c60-3b23-48be-8bef-3ace772fd1b1
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+	column Discount
+		dataType: double
+		formatString: 0%
+		lineageTag: 8640be75-c8c2-4332-9a63-21cafbefe84f
+		summarizeBy: none
+		sourceColumn: Discount
+
+	column NetSales
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 80c92997-6c3a-4271-b12b-b590d55b23fc
+		summarizeBy: none
+		sourceColumn: NetSales
+
+	column 'Source File'
+		dataType: string
+		isHidden
+		lineageTag: 2eee112c-0803-43e8-8f69-bb4af4dd6f7a
+		summarizeBy: none
+		sourceColumn: Source File
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Fields = {"OrderDate", "OrderID", "Region", "City", "Channel", "SKU", "Qty", "UnitPrice", "Discount", "NetSales"},
+				    Source = Folder.Files(DataFolder & "\exports"),
+				    // every Sales_<Region>_YYYY-MM.xlsx in all subfolders; skips Excel temp files (~$...) and copies like "Sales_North_2026-01 - Copy.xlsx"
+				    Named = Table.SelectRows(Source, each Text.StartsWith([Name], "Sales_", Comparer.OrdinalIgnoreCase) and Text.Lower([Extension]) = ".xlsx" and Text.Length(Text.AfterDelimiter([Name], "_", {0, RelativePosition.FromEnd})) = 12),
+				    ReadFile = (content as binary, fileName as text) as table =>
+				        let
+				            Book = Excel.Workbook(content, null, true),
+				            Sheet = Book{[Item = "Sales", Kind = "Sheet"]}[Data],
+				            Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+				            Selected = Table.SelectColumns(Promoted, Fields)
+				        in
+				            Table.AddColumn(Selected, "Source File", each fileName, type text),
+				    Tables = Table.AddColumn(Named, "Rows", each ReadFile(Binary.Buffer([Content]), [Name]))[Rows],
+				    Combined = Table.Combine(Tables, Fields & {"Source File"}),
+				    Typed = Table.TransformColumnTypes(Combined, {{"OrderDate", type date}, {"OrderID", type text}, {"Region", type text}, {"City", type text}, {"Channel", type text}, {"SKU", type text}, {"Qty", Int64.Type}, {"UnitPrice", Currency.Type}, {"Discount", type number}, {"NetSales", Currency.Type}, {"Source File", type text}}, "en-US"),
+				    Trimmed = Table.TransformColumns(Typed, {{"OrderID", Text.Trim, type text}, {"Region", Text.Trim, type text}, {"City", Text.Trim, type text}, {"Channel", Text.Trim, type text}, {"SKU", each Text.Upper(Text.Trim(_)), type text}}),
+				    NoBlanks = Table.SelectRows(Trimmed, each [OrderID] <> null and [OrderDate] <> null),
+				    // one row = one order: the same order loaded twice is counted once
+				    Unique = Table.Distinct(NoBlanks, {"OrderID"})
+				in
+				    Unique
+

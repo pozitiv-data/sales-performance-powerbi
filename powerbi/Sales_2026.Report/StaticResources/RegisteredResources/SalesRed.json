@@ -1,0 +1,89 @@
+{
+  "name": "SalesRed",
+  "dataColors": [
+    "#E63946",
+    "#111111",
+    "#D6D6D2",
+    "#1A9E5C",
+    "#77777A",
+    "#F1949B",
+    "#A9A9A5",
+    "#5C5C5F"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#111111",
+  "tableAccent": "#E63946",
+  "good": "#1A9E5C",
+  "neutral": "#D6D6D2",
+  "bad": "#E63946",
+  "textClasses": {
+    "label": {
+      "color": "#77777A",
+      "fontFace": "Segoe UI"
+    },
+    "title": {
+      "color": "#111111",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "callout": {
+      "color": "#111111",
+      "fontFace": "Segoe UI Semibold"
+    },
+    "header": {
+      "color": "#111111",
+      "fontFace": "Segoe UI Semibold"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E8E8E4"
+              }
+            },
+            "radius": 10
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F7F7F5"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F7F7F5"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

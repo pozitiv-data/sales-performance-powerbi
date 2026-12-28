@@ -1,0 +1,64 @@
+table Products
+	lineageTag: 622371d3-e21a-4462-8c60-68becbc512ae
+
+	column SKU
+		dataType: string
+		isKey
+		lineageTag: 95fbabb9-de84-47fd-be1e-7d14ddeefa39
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column Product
+		dataType: string
+		lineageTag: 61e92e7e-9e93-4d1f-89ee-72f6650b7af1
+		summarizeBy: none
+		sourceColumn: Product
+
+	column Category
+		dataType: string
+		lineageTag: 386e4eb0-fdab-472e-a533-5bb058ccb7fc
+		summarizeBy: none
+		sourceColumn: Category
+
+	column ListPrice
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 53a76750-89a8-4093-8308-75b25a3e1868
+		summarizeBy: none
+		sourceColumn: ListPrice
+
+	column UnitCost
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 576734d3-86a3-45ef-a603-580b2403facb
+		summarizeBy: none
+		sourceColumn: UnitCost
+
+	/// Names shown on the Growth vs margin chart. To label other products, edit the list. The rest get a unique invisible text
+	column 'Chart Label' =
+			VAR ThisSku = Products[SKU]
+			RETURN
+			    IF(
+			        Products[Product] IN {"Capsule Maker", "Window Robot", "Milk Frother", "Tower Fan", "Dehumidifier"},
+			        Products[Product],
+			        REPT(UNICHAR(8203), COUNTROWS(FILTER(Products, Products[SKU] <= ThisSku)))
+			    )
+		dataType: string
+		isHidden
+		lineageTag: 16f552ed-a174-4236-98e5-56d8e0d1ed7a
+		summarizeBy: none
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "\Products.xlsx"), null, true),
+				    Sheet = Source{[Item = "Products", Kind = "Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"SKU", "Product", "Category", "ListPrice", "UnitCost"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"SKU", type text}, {"Product", type text}, {"Category", type text}, {"ListPrice", Currency.Type}, {"UnitCost", Currency.Type}}, "en-US"),
+				    Trimmed = Table.TransformColumns(Typed, {{"SKU", each Text.Upper(Text.Trim(_)), type text}, {"Product", Text.Trim, type text}, {"Category", Text.Trim, type text}}),
+				    NoBlanks = Table.SelectRows(Trimmed, each [SKU] <> null)
+				in
+				    NoBlanks
+

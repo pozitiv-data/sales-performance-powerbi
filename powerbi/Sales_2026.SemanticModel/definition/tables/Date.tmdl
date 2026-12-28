@@ -1,0 +1,75 @@
+table Date
+	lineageTag: 965c8118-b3b6-4423-b70c-9f7cbebd6a01
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 4523cc77-fddc-440f-9bcd-239ec2345f44
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f791f202-2393-4f90-825c-1518f91b5b39
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1bd99019-3483-4378-9f91-57ecbb860508
+		summarizeBy: none
+		sourceColumn: [Month No]
+
+	column Month
+		dataType: string
+		lineageTag: 5f6c08cb-4c06-4773-a8cb-d29f176fffba
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month No'
+
+	column 'Month Letter'
+		dataType: string
+		isHidden
+		lineageTag: 01b727ae-9f84-412c-b704-579fd9dcc782
+		summarizeBy: none
+		sourceColumn: [Month Letter]
+		sortByColumn: 'Month No'
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 41d1be76-d8c5-4c5b-8868-e16694481609
+		summarizeBy: none
+		sourceColumn: [Month Start]
+
+	column 'Has Sales'
+		dataType: boolean
+		isHidden
+		lineageTag: 4ec14a1f-f046-45fb-8510-f3b3d3350928
+		summarizeBy: none
+		sourceColumn: [Has Sales]
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR FirstYear = YEAR(MIN(MIN(Sales[OrderDate]), MIN(Targets[MonthStart])))
+				VAR LastYear = YEAR(MAX(MAX(Sales[OrderDate]), MAX(Targets[MonthStart])))
+				VAR LastSalesMonth = EOMONTH(MAX(Sales[OrderDate]), 0)
+				RETURN
+				    ADDCOLUMNS(
+				        CALENDAR(DATE(FirstYear, 1, 1), DATE(LastYear, 12, 31)),
+				        "Year", YEAR([Date]),
+				        "Month No", MONTH([Date]),
+				        "Month", FORMAT([Date], "MMM", "en-US"),
+				        // zero-width characters keep equal letters (J, J, J) separate on the axis
+				        "Month Letter", LEFT(FORMAT([Date], "MMM", "en-US"), 1) & REPT(UNICHAR(8203), MONTH([Date]) - 1),
+				        "Month Start", DATE(YEAR([Date]), MONTH([Date]), 1),
+				        // the page shows only months that already have files, so 2025 and the target are compared for the same months
+				        "Has Sales", [Date] <= LastSalesMonth
+				    )
+

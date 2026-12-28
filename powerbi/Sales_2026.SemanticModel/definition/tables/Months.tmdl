@@ -1,0 +1,30 @@
+table Months
+	lineageTag: d637ea13-f305-4722-9be4-157fd7456ff2
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 686fa95c-0a43-4f7c-8a17-0293efd8969d
+		summarizeBy: none
+		sourceColumn: [Month No]
+
+	column 'Month Letter'
+		dataType: string
+		isHidden
+		lineageTag: ec0be4d2-d2eb-4a4b-bc55-12d3afc50da3
+		summarizeBy: none
+		sourceColumn: [Month Letter]
+		sortByColumn: 'Month No'
+
+	partition Months = calculated
+		mode: import
+		source =
+				// month axis of the four card charts; not linked to Date, so the Month filter does not remove columns
+				SELECTCOLUMNS(
+				    GENERATESERIES(1, 12),
+				    "Month No", [Value],
+				    // zero-width characters keep equal letters (J, J, J) separate on the axis
+				    "Month Letter", LEFT(FORMAT(DATE(2000, [Value], 1), "MMM", "en-US"), 1) & REPT(UNICHAR(8203), [Value] - 1)
+				)
+

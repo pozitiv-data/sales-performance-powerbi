@@ -1,0 +1,20 @@
+relationship Sales_Products
+	fromColumn: Sales.SKU
+	toColumn: Products.SKU
+
+relationship Sales_Date
+	fromColumn: Sales.OrderDate
+	toColumn: Date.Date
+
+relationship Targets_Date
+	fromColumn: Targets.MonthStart
+	toColumn: Date.Date
+
+relationship Sales_Region
+	fromColumn: Sales.Region
+	toColumn: Region.Region
+
+relationship Targets_Region
+	fromColumn: Targets.Region
+	toColumn: Region.Region
+

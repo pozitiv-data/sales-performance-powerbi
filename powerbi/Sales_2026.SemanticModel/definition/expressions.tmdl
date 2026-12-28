@@ -1,0 +1,6 @@
+/// Folder that holds Products.xlsx, Targets_2026.xlsx and the "exports" subfolder (no trailing backslash)
+expression DataFolder = "P:\PowerBI\Sales\Sales_dani" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8c2b849e-e894-4965-bcca-ecd187e2db1b
+
+	annotation PBI_ResultType = Text
+

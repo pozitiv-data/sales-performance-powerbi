@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","Sales","Products","Targets"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table Sales
+ref table Products
+ref table Targets
+ref table Region
+ref table Date
+ref table Steps
+ref table Months
+
+ref cultureInfo en-US
+

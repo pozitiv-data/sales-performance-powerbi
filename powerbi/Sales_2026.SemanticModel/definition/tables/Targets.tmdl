@@ -1,0 +1,41 @@
+table Targets
+	lineageTag: 1bc9ad7c-2e48-477d-88b2-b9d68c3ba709
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: d3ffbea5-fe61-4a15-bfde-a2082392a2b6
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Region
+		dataType: string
+		isHidden
+		lineageTag: 51a77e3d-0dd6-49ce-80b2-afd23ddd0d94
+		summarizeBy: none
+		sourceColumn: Region
+
+	column TargetSales
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 9950edde-2917-4129-af1b-d8f30ef0db86
+		summarizeBy: none
+		sourceColumn: TargetSales
+
+	partition Targets = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "\Targets_2026.xlsx"), null, true),
+				    Sheet = Source{[Item = "Targets", Kind = "Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"MonthStart", "Region", "TargetSales"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"MonthStart", type date}, {"Region", type text}, {"TargetSales", Currency.Type}}, "en-US"),
+				    Trimmed = Table.TransformColumns(Typed, {{"Region", Text.Trim, type text}}),
+				    NoBlanks = Table.SelectRows(Trimmed, each [MonthStart] <> null)
+				in
+				    NoBlanks
+

@@ -1,0 +1,876 @@
+table _Measures
+	lineageTag: 657e1d3f-2091-4e9c-b8ad-f7c94f4c2e93
+
+	/// Sales after discounts
+	measure 'Net Sales' = SUM(Sales[NetSales])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Sales
+		lineageTag: d0d59fbb-8e09-4c9e-ba1d-d7a1e24a8c26
+
+	/// Same months of the previous year
+	measure 'Net Sales PY' = CALCULATE([Net Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Sales
+		lineageTag: 64f0725f-82fc-4017-a146-b72b75dea54b
+
+	measure 'Net Sales vs PY %' =
+			VAR Prev = [Net Sales PY]
+			RETURN
+			    IF(NOT ISBLANK([Net Sales]) && NOT ISBLANK(Prev), DIVIDE([Net Sales], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: 97f27319-fd81-4419-91fe-f20fd530b208
+
+	/// Sales before discounts
+	measure 'List Price Sales' = SUMX(Sales, Sales[Qty] * Sales[UnitPrice])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Sales
+		lineageTag: 5792fcf3-16b1-411f-afb0-4a09bbfb1e49
+
+	/// Same months of the previous year
+	measure 'List Price Sales PY' = CALCULATE([List Price Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Sales
+		lineageTag: 1c38e014-9421-436b-a1dc-b89ebfe856ce
+
+	measure 'List Price Sales vs PY %' =
+			VAR Prev = [List Price Sales PY]
+			RETURN
+			    IF(NOT ISBLANK([List Price Sales]) && NOT ISBLANK(Prev), DIVIDE([List Price Sales], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: 27146e06-38ef-45d9-b40a-8ef5661e4d89
+
+	/// Money given away in discounts
+	measure Discounts = [List Price Sales] - [Net Sales]
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Sales
+		lineageTag: 2c21ad6a-fb52-43c5-99d6-906bc5910cc2
+
+	/// Same months of the previous year
+	measure 'Discounts PY' = CALCULATE([Discounts], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 1 Sales
+		lineageTag: debc0325-40d1-4d4c-8871-ab1d5d4b5028
+
+	measure 'Discounts vs PY %' =
+			VAR Prev = [Discounts PY]
+			RETURN
+			    IF(NOT ISBLANK([Discounts]) && NOT ISBLANK(Prev), DIVIDE([Discounts], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Sales
+		lineageTag: 95240776-7b9c-4598-9294-fffeaf0a1e3b
+
+	/// Discounts as a share of list price sales
+	measure 'Discount %' = DIVIDE([Discounts], [List Price Sales])
+		formatString: 0.0%
+		displayFolder: 1 Sales
+		lineageTag: 7baa518f-9817-47de-8a4d-5a317784aa21
+
+	measure Cost = SUMX(Sales, Sales[Qty] * RELATED(Products[UnitCost]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Profit
+		lineageTag: 7125db24-b01d-4c1a-951b-5c13c70f1959
+
+	/// Same months of the previous year
+	measure 'Cost PY' = CALCULATE([Cost], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Profit
+		lineageTag: cb25b6b8-aa19-465f-9d29-106dc07f8d70
+
+	measure 'Cost vs PY %' =
+			VAR Prev = [Cost PY]
+			RETURN
+			    IF(NOT ISBLANK([Cost]) && NOT ISBLANK(Prev), DIVIDE([Cost], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Profit
+		lineageTag: 8549b703-d7cb-42e7-be46-7ab079278739
+
+	measure 'Gross Profit' = [Net Sales] - [Cost]
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Profit
+		lineageTag: 802cc455-d1f2-42f0-a537-36e01a65ad92
+
+	/// Same months of the previous year
+	measure 'Gross Profit PY' = CALCULATE([Gross Profit], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 2 Profit
+		lineageTag: 2d1a1e48-405c-4b0f-a7fc-2c3ef275b2ed
+
+	measure 'Gross Profit vs PY %' =
+			VAR Prev = [Gross Profit PY]
+			RETURN
+			    IF(NOT ISBLANK([Gross Profit]) && NOT ISBLANK(Prev), DIVIDE([Gross Profit], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Profit
+		lineageTag: f2a14736-9845-4a9e-b0d0-f85536d2f16c
+
+	measure 'Gross Margin %' = DIVIDE([Gross Profit], [Net Sales])
+		formatString: 0.0%
+		displayFolder: 2 Profit
+		lineageTag: 50dcab36-3d77-4fe3-ab8a-0b58acd78d69
+
+	/// Same months of the previous year
+	measure 'Gross Margin % PY' = CALCULATE([Gross Margin %], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: 0.0%
+		displayFolder: 2 Profit
+		lineageTag: 930b99a8-2ec4-45f0-a1c3-2c67c23bb7bd
+
+	/// Change in percentage points
+	measure 'Gross Margin vs PY pp' = IF(NOT ISBLANK([Gross Margin %]) && NOT ISBLANK([Gross Margin % PY]), ([Gross Margin %] - [Gross Margin % PY]) * 100)
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: 2 Profit
+		lineageTag: a8cc0b4b-76c2-4b41-8f31-9f9e67acfd8b
+
+	measure Orders = IF(NOT ISEMPTY(Sales), DISTINCTCOUNT(Sales[OrderID]))
+		formatString: #,0
+		displayFolder: 3 Orders
+		lineageTag: 0e581ba3-4de9-45d0-88d8-b76515eac58b
+
+	/// Same months of the previous year
+	measure 'Orders PY' = CALCULATE([Orders], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: #,0
+		displayFolder: 3 Orders
+		lineageTag: c96ff0cd-d76d-4cec-aaee-394c29549219
+
+	measure 'Orders vs PY %' =
+			VAR Prev = [Orders PY]
+			RETURN
+			    IF(NOT ISBLANK([Orders]) && NOT ISBLANK(Prev), DIVIDE([Orders], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Orders
+		lineageTag: f42ef253-9cc3-4a7b-8e8b-2db53ebb1a99
+
+	measure 'Avg Order Value' = DIVIDE([Net Sales], [Orders])
+		formatString: \$#,0.00
+		displayFolder: 3 Orders
+		lineageTag: 9d5ddc9e-bd6c-4d30-b604-dee487c2d4e7
+
+	/// Same months of the previous year
+	measure 'Avg Order Value PY' = CALCULATE([Avg Order Value], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0.00
+		displayFolder: 3 Orders
+		lineageTag: cd416fcb-bbcf-4547-a24c-7b5741d49b43
+
+	measure 'Avg Order Value vs PY %' =
+			VAR Prev = [Avg Order Value PY]
+			RETURN
+			    IF(NOT ISBLANK([Avg Order Value]) && NOT ISBLANK(Prev), DIVIDE([Avg Order Value], Prev) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Orders
+		lineageTag: de05534a-ec07-4c66-9604-994aaa03178a
+
+	/// Planned sales; split by month and region only
+	measure Target = SUM(Targets[TargetSales])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 4 Target
+		lineageTag: c0af8989-20bc-4b92-b0fa-dbec19c34b53
+
+	measure Variance = IF(NOT ISBLANK([Target Shown]), [Net Sales] - [Target Shown])
+		formatString: +\$#,0;-\$#,0;\$0
+		displayFolder: 4 Target
+		lineageTag: 07b0ab18-7a3a-410e-880f-40ef6c417177
+
+	measure 'vs Target %' = IF(NOT ISBLANK([Target Shown]) && NOT ISBLANK([Net Sales]), DIVIDE([Net Sales], [Target Shown]) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4 Target
+		lineageTag: 0f3051a7-8d30-40a4-94a3-6c1c59025445
+
+	/// How many monthly Excel files were combined
+	measure 'Files Loaded' = CALCULATE(DISTINCTCOUNT(Sales[Source File]), REMOVEFILTERS())
+		formatString: #,0
+		displayFolder: 5 Helpers
+		lineageTag: 430ed49c-2c16-46f1-bd64-3797635d6ab8
+
+	measure 'Rows Loaded' = COUNTROWS(Sales)
+		formatString: #,0
+		displayFolder: 5 Helpers
+		lineageTag: 34dc1d3a-2586-4492-94d9-9f68aeb54f85
+
+	/// The plan has no split by product, category, channel or city, so it is hidden when those filters are used
+	measure 'Target Shown' = IF(NOT (ISCROSSFILTERED(Products[SKU]) || ISFILTERED(Sales[Channel]) || ISFILTERED(Sales[City])), [Target])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: f6a046ef-236b-47a3-8744-47dca3654f71
+
+	/// Number of the month picked in the Month filter; blank when none or several are picked
+	measure 'Selected Month No' = IF(ISFILTERED('Date'[Month]) && COUNTROWS(VALUES('Date'[Month No])) = 1, MAX('Date'[Month No]))
+		formatString: 0
+		displayFolder: 5 Helpers
+		lineageTag: f2f54aee-fe90-4890-8e08-14eb729393ac
+
+	/// Chart column: all 12 months, whatever the Month filter says
+	measure 'Net Sales by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Net Sales], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: c5035a65-e7f6-474e-b79b-9b397ab73e3f
+
+	measure 'Net Sales PY by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Net Sales PY], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: 8c680e9e-214f-498d-9eb0-b67901eeaf87
+
+	measure 'Net Sales Change by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Net Sales vs PY %], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Helpers
+		lineageTag: 1b4ad968-6cc1-4d71-80c8-c6df63f3b917
+
+	/// Value of the best month on the chart
+	measure 'Net Sales Peak' = MAXX(ALL(Months), [Net Sales by Month])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: a623c8cf-4d10-49ee-be24-9b36236e978d
+
+	/// The selected month, or the best month when none is selected
+	measure 'Net Sales Is Red' =
+			VAR Amount = [Net Sales by Month]
+			VAR Picked = [Selected Month No]
+			RETURN
+			    NOT ISBLANK(Amount) && IF(ISBLANK(Picked), Amount = [Net Sales Peak], SELECTEDVALUE(Months[Month No]) = Picked)
+		displayFolder: 5 Helpers
+		lineageTag: 1eb3acb6-0aab-4dae-95f6-c64f662e3197
+
+	/// Selected or best month is red, the rest are gray
+	measure 'Net Sales Bar Color' = IF([Net Sales Is Red], "#E63946", "#D6D6D2")
+		displayFolder: 5 Helpers
+		lineageTag: 3649890c-227d-4c2e-8c67-839ecd550088
+
+	/// Only the red month has a label
+	measure 'Net Sales Bar Label' =
+			VAR Amount = [Net Sales by Month]
+			RETURN
+			    IF([Net Sales Is Red], SWITCH(TRUE(), Amount >= 999500, FORMAT(Amount / 1000000, "$0.00", "en-US") & "M", Amount >= 1000, FORMAT(Amount / 1000, "$0", "en-US") & "K", FORMAT(Amount, "$0", "en-US")))
+		displayFolder: 5 Helpers
+		lineageTag: 32ec4610-335b-4d0d-bc88-95873ebe7e12
+
+	measure 'Net Sales Label Color' = IF([Net Sales Is Red], "#E63946", "#FFFFFF00")
+		displayFolder: 5 Helpers
+		lineageTag: 0c96b5a9-d382-4d65-8938-9b65436d19fa
+
+	/// The axis starts at 0; the extra 17% is room for the label
+	measure 'Net Sales Axis End' = [Net Sales Peak] * 1.17
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: d74ad005-0401-4c56-8720-45a975384089
+
+	/// Net Sales card: frame, numbers and top 3
+	measure 'SVG Net Sales Card' =
+			VAR Total = [Net Sales] + 0
+			VAR Diff = [Net Sales vs PY %]
+			VAR PrevYear = MAX('Date'[Year]) - 1
+			VAR ByMonth = ADDCOLUMNS(VALUES('Date'[Month No]), "@Value", [Net Sales])
+			VAR BestNo = MAXX(TOPN(1, FILTER(ByMonth, NOT ISBLANK([@Value])), [@Value], DESC, 'Date'[Month No], ASC), 'Date'[Month No])
+			VAR Picked = [Selected Month No]
+			VAR BestTxt = IF(NOT ISBLANK(Picked), "Selected: " & FORMAT(DATE(2000, Picked, 1), "MMM", "en-US"), IF(NOT ISBLANK(BestNo), "Best month: " & FORMAT(DATE(2000, BestNo, 1), "MMM", "en-US")))
+			VAR DiffTxt = IF(ISBLANK(Diff), "no " & PrevYear & " data", IF(Diff < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Diff), "0.0%", "en-US") & " vs " & PrevYear)
+			VAR DiffColor = SWITCH(TRUE(), ISBLANK(Diff), "#77777A", Diff < 0, "#E63946", "#1A9E5C")
+			VAR Everyone = ADDCOLUMNS(VALUES(Region[Region]), "@Value", [Net Sales])
+			VAR TopThree = TOPN(3, FILTER(Everyone, NOT ISBLANK([@Value])), [@Value], DESC, Region[Region], ASC)
+			VAR ListRows =
+			    CONCATENATEX(
+			        TopThree,
+			        VAR ThisValue = [@Value]
+			        VAR ThisName = Region[Region]
+			        VAR Place = COUNTROWS(FILTER(TopThree, [@Value] > ThisValue || ([@Value] = ThisValue && Region[Region] < ThisName))) + 1
+			        VAR Growth = [Net Sales vs PY %]
+			        VAR Tone = SWITCH(TRUE(), ISBLANK(Growth), "#77777A", Growth < 0, "#E63946", "#1A9E5C")
+			        VAR GrowthTxt = IF(ISBLANK(Growth), "new", IF(Growth < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Growth), "0.0%", "en-US"))
+			        RETURN
+			            "<g transform='translate(0 " & (411 + 36 * (Place - 1)) & ")'><circle cx='37' cy='0' r='13.5' fill='" & IF(Place = 1, "#E63946", "#F0F0EC") & "'/>"
+			                & "<text x='37' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & IF(Place = 1, "#FFFFFF", "#111111") & "'>" & Place & "</text>"
+			                & "<text x='62' y='6' font-size='18' font-weight='" & IF(Place = 1, "700", "400") & "' fill='#111111'>" & SUBSTITUTE(SUBSTITUTE(ThisName, "&", "&amp;"), "<", "&lt;") & "</text>"
+			                & "<text x='316' y='6' font-size='18' font-weight='700' text-anchor='end' fill='#111111'>" & SWITCH(TRUE(), ThisValue >= 999500, FORMAT(ThisValue / 1000000, "$0.00", "en-US") & "M", ThisValue >= 1000, FORMAT(ThisValue / 1000, "$0", "en-US") & "K", FORMAT(ThisValue, "$0", "en-US")) & "</text>"
+			                & "<rect x='336' y='-12' width='90' height='24' rx='12' fill='" & Tone & "' fill-opacity='0.12' stroke='" & Tone & "' stroke-opacity='0.25'/>"
+			                & "<text x='381' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & Tone & "'>" & GrowthTxt & "</text></g>",
+			        "",
+			        [@Value], DESC
+			    )
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 520' width='450' height='520' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='448' height='518' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='36' font-size='15' font-weight='600' fill='#77777A'>NET SALES</text>"
+			        & "<text x='426' y='36' font-size='14' font-weight='700' text-anchor='end' fill='#E63946'>" & BestTxt & "</text>"
+			        & "<text x='22' y='93' font-size='50' font-weight='700' fill='#111111'>" & SWITCH(TRUE(), Total >= 999500, FORMAT(Total / 1000000, "$0.00", "en-US") & "M", Total >= 1000, FORMAT(Total / 1000, "$0", "en-US") & "K", FORMAT(Total, "$0", "en-US")) & "</text>"
+			        & "<text x='24' y='128' font-size='16' font-weight='700' fill='" & DiffColor & "'>" & DiffTxt & "</text>"
+			        & "<rect x='24' y='348' width='402' height='2' fill='#E8E8E4'/>"
+			        & "<g font-size='14' font-weight='600' fill='#77777A'><text x='24' y='378'>TOP REGIONS</text><text x='426' y='378' text-anchor='end'>VS " & PrevYear & "</text></g>"
+			        & IF(ISEMPTY(TopThree), "<text x='24' y='417' font-size='16' fill='#77777A'>Nothing in this selection</text>", ListRows) & "</svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: e5d16e16-b9ff-4cf8-bca1-5d88994f4f5a
+		dataCategory: ImageUrl
+
+	/// Chart column: all 12 months, whatever the Month filter says
+	measure 'Orders by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Orders], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: #,0
+		displayFolder: 5 Helpers
+		lineageTag: a638050f-f25d-4c8e-a302-e2e3e94991bb
+
+	measure 'Orders PY by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Orders PY], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: #,0
+		displayFolder: 5 Helpers
+		lineageTag: 3298e17d-648a-41a9-957e-41d2578eef35
+
+	measure 'Orders Change by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Orders vs PY %], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Helpers
+		lineageTag: 7b366e80-ff9d-4095-b369-eeb9d68d46a2
+
+	/// Value of the best month on the chart
+	measure 'Orders Peak' = MAXX(ALL(Months), [Orders by Month])
+		formatString: #,0
+		displayFolder: 5 Helpers
+		lineageTag: 890caf9e-6b6c-41aa-ac13-e4cefd2fcd09
+
+	/// The selected month, or the best month when none is selected
+	measure 'Orders Is Red' =
+			VAR Amount = [Orders by Month]
+			VAR Picked = [Selected Month No]
+			RETURN
+			    NOT ISBLANK(Amount) && IF(ISBLANK(Picked), Amount = [Orders Peak], SELECTEDVALUE(Months[Month No]) = Picked)
+		displayFolder: 5 Helpers
+		lineageTag: bff6fbf2-a1f8-4cc3-9d61-328b6f257552
+
+	/// Selected or best month is red, the rest are gray
+	measure 'Orders Bar Color' = IF([Orders Is Red], "#E63946", "#D6D6D2")
+		displayFolder: 5 Helpers
+		lineageTag: 9c2ab710-f255-4eb4-8949-11038452057e
+
+	/// Only the red month has a label
+	measure 'Orders Bar Label' =
+			VAR Amount = [Orders by Month]
+			RETURN
+			    IF([Orders Is Red], FORMAT(Amount, "#,0", "en-US"))
+		displayFolder: 5 Helpers
+		lineageTag: 4371ea94-1e49-4a10-8754-3ce8da8e0ed8
+
+	measure 'Orders Label Color' = IF([Orders Is Red], "#E63946", "#FFFFFF00")
+		displayFolder: 5 Helpers
+		lineageTag: f055d1de-2d85-4166-9a91-12b6400ed996
+
+	/// The axis starts at 0; the extra 17% is room for the label
+	measure 'Orders Axis End' = [Orders Peak] * 1.17
+		formatString: #,0
+		displayFolder: 5 Helpers
+		lineageTag: cf118669-0805-4b7e-b465-3a1192bb9f1e
+
+	/// Orders card: frame, numbers and top 3
+	measure 'SVG Orders Card' =
+			VAR Total = [Orders] + 0
+			VAR Diff = [Orders vs PY %]
+			VAR PrevYear = MAX('Date'[Year]) - 1
+			VAR ByMonth = ADDCOLUMNS(VALUES('Date'[Month No]), "@Value", [Orders])
+			VAR BestNo = MAXX(TOPN(1, FILTER(ByMonth, NOT ISBLANK([@Value])), [@Value], DESC, 'Date'[Month No], ASC), 'Date'[Month No])
+			VAR Picked = [Selected Month No]
+			VAR BestTxt = IF(NOT ISBLANK(Picked), "Selected: " & FORMAT(DATE(2000, Picked, 1), "MMM", "en-US"), IF(NOT ISBLANK(BestNo), "Best month: " & FORMAT(DATE(2000, BestNo, 1), "MMM", "en-US")))
+			VAR DiffTxt = IF(ISBLANK(Diff), "no " & PrevYear & " data", IF(Diff < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Diff), "0.0%", "en-US") & " vs " & PrevYear)
+			VAR DiffColor = SWITCH(TRUE(), ISBLANK(Diff), "#77777A", Diff < 0, "#E63946", "#1A9E5C")
+			VAR Everyone = ADDCOLUMNS(FILTER(VALUES(Sales[City]), Sales[City] <> "Online"), "@Value", [Orders])
+			VAR TopThree = TOPN(3, FILTER(Everyone, NOT ISBLANK([@Value])), [@Value], DESC, Sales[City], ASC)
+			VAR ListRows =
+			    CONCATENATEX(
+			        TopThree,
+			        VAR ThisValue = [@Value]
+			        VAR ThisName = Sales[City]
+			        VAR Place = COUNTROWS(FILTER(TopThree, [@Value] > ThisValue || ([@Value] = ThisValue && Sales[City] < ThisName))) + 1
+			        VAR Growth = [Orders vs PY %]
+			        VAR Tone = SWITCH(TRUE(), ISBLANK(Growth), "#77777A", Growth < 0, "#E63946", "#1A9E5C")
+			        VAR GrowthTxt = IF(ISBLANK(Growth), "new", IF(Growth < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Growth), "0.0%", "en-US"))
+			        RETURN
+			            "<g transform='translate(0 " & (411 + 36 * (Place - 1)) & ")'><circle cx='37' cy='0' r='13.5' fill='" & IF(Place = 1, "#E63946", "#F0F0EC") & "'/>"
+			                & "<text x='37' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & IF(Place = 1, "#FFFFFF", "#111111") & "'>" & Place & "</text>"
+			                & "<text x='62' y='6' font-size='18' font-weight='" & IF(Place = 1, "700", "400") & "' fill='#111111'>" & SUBSTITUTE(SUBSTITUTE(ThisName, "&", "&amp;"), "<", "&lt;") & "</text>"
+			                & "<text x='316' y='6' font-size='18' font-weight='700' text-anchor='end' fill='#111111'>" & FORMAT(ThisValue, "#,0", "en-US") & "</text>"
+			                & "<rect x='336' y='-12' width='90' height='24' rx='12' fill='" & Tone & "' fill-opacity='0.12' stroke='" & Tone & "' stroke-opacity='0.25'/>"
+			                & "<text x='381' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & Tone & "'>" & GrowthTxt & "</text></g>",
+			        "",
+			        [@Value], DESC
+			    )
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 520' width='450' height='520' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='448' height='518' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='36' font-size='15' font-weight='600' fill='#77777A'>ORDERS</text>"
+			        & "<text x='426' y='36' font-size='14' font-weight='700' text-anchor='end' fill='#E63946'>" & BestTxt & "</text>"
+			        & "<text x='22' y='93' font-size='50' font-weight='700' fill='#111111'>" & FORMAT(Total, "#,0", "en-US") & "</text>"
+			        & "<text x='24' y='128' font-size='16' font-weight='700' fill='" & DiffColor & "'>" & DiffTxt & "</text>"
+			        & "<rect x='24' y='348' width='402' height='2' fill='#E8E8E4'/>"
+			        & "<g font-size='14' font-weight='600' fill='#77777A'><text x='24' y='378'>TOP STORES BY ORDERS</text><text x='426' y='378' text-anchor='end'>VS " & PrevYear & "</text></g>"
+			        & IF(ISEMPTY(TopThree), "<text x='24' y='417' font-size='16' fill='#77777A'>Nothing in this selection</text>", ListRows) & "</svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: c4ddfb11-471b-4912-bab1-dcb68e448fcf
+		dataCategory: ImageUrl
+
+	/// Chart column: all 12 months, whatever the Month filter says
+	measure 'Gross Margin by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Gross Margin %], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: 0.0%
+		displayFolder: 5 Helpers
+		lineageTag: 40918713-c95d-4ad6-bff4-2dd155c3fd18
+
+	measure 'Gross Margin PY by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Gross Margin % PY], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: 0.0%
+		displayFolder: 5 Helpers
+		lineageTag: 2d1a1afb-0dbc-4058-824d-ca3ec37a9b40
+
+	measure 'Gross Margin Change by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Gross Margin vs PY pp], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: 5 Helpers
+		lineageTag: 8be3af20-bb59-4707-9215-77d07769296f
+
+	/// Value of the best month on the chart
+	measure 'Gross Margin Peak' = MAXX(ALL(Months), [Gross Margin by Month])
+		formatString: 0.0%
+		displayFolder: 5 Helpers
+		lineageTag: bb74ed3d-278a-44f3-aad4-9a16fe45b868
+
+	/// The selected month, or the best month when none is selected
+	measure 'Gross Margin Is Red' =
+			VAR Amount = [Gross Margin by Month]
+			VAR Picked = [Selected Month No]
+			RETURN
+			    NOT ISBLANK(Amount) && IF(ISBLANK(Picked), Amount = [Gross Margin Peak], SELECTEDVALUE(Months[Month No]) = Picked)
+		displayFolder: 5 Helpers
+		lineageTag: e69c248f-4192-4182-95c8-e62c0da588ee
+
+	/// Selected or best month is red, the rest are gray
+	measure 'Gross Margin Bar Color' = IF([Gross Margin Is Red], "#E63946", "#D6D6D2")
+		displayFolder: 5 Helpers
+		lineageTag: 6aa8a7b1-f369-4a25-bccf-a901027b2833
+
+	/// Only the red month has a label
+	measure 'Gross Margin Bar Label' =
+			VAR Amount = [Gross Margin by Month]
+			RETURN
+			    IF([Gross Margin Is Red], FORMAT(Amount, "0.0%", "en-US"))
+		displayFolder: 5 Helpers
+		lineageTag: f5c25d87-c148-4e7b-932c-5e0d68e074ed
+
+	measure 'Gross Margin Label Color' = IF([Gross Margin Is Red], "#E63946", "#FFFFFF00")
+		displayFolder: 5 Helpers
+		lineageTag: 0c9336a8-fc11-4fd3-af9e-3506759c018a
+
+	/// The axis starts at 0; the extra 17% is room for the label
+	measure 'Gross Margin Axis End' = [Gross Margin Peak] * 1.17
+		formatString: 0.0%
+		displayFolder: 5 Helpers
+		lineageTag: defdcc3d-9b36-4b67-9fed-b80c5fe4b420
+
+	/// Gross Margin card: frame, numbers and top 3
+	measure 'SVG Gross Margin Card' =
+			VAR Total = [Gross Margin %] + 0
+			VAR Diff = [Gross Margin vs PY pp]
+			VAR PrevYear = MAX('Date'[Year]) - 1
+			VAR ByMonth = ADDCOLUMNS(VALUES('Date'[Month No]), "@Value", [Gross Margin %])
+			VAR BestNo = MAXX(TOPN(1, FILTER(ByMonth, NOT ISBLANK([@Value])), [@Value], DESC, 'Date'[Month No], ASC), 'Date'[Month No])
+			VAR Picked = [Selected Month No]
+			VAR BestTxt = IF(NOT ISBLANK(Picked), "Selected: " & FORMAT(DATE(2000, Picked, 1), "MMM", "en-US"), IF(NOT ISBLANK(BestNo), "Best month: " & FORMAT(DATE(2000, BestNo, 1), "MMM", "en-US")))
+			VAR DiffTxt = IF(ISBLANK(Diff), "no " & PrevYear & " data", IF(Diff < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Diff), "0.0", "en-US") & " pp" & " vs " & PrevYear)
+			VAR DiffColor = SWITCH(TRUE(), ISBLANK(Diff), "#77777A", Diff < 0, "#E63946", "#1A9E5C")
+			VAR Everyone = ADDCOLUMNS(VALUES(Products[Category]), "@Value", [Gross Margin %])
+			VAR TopThree = TOPN(3, FILTER(Everyone, NOT ISBLANK([@Value])), [@Value], DESC, Products[Category], ASC)
+			VAR ListRows =
+			    CONCATENATEX(
+			        TopThree,
+			        VAR ThisValue = [@Value]
+			        VAR ThisName = Products[Category]
+			        VAR Place = COUNTROWS(FILTER(TopThree, [@Value] > ThisValue || ([@Value] = ThisValue && Products[Category] < ThisName))) + 1
+			        VAR Growth = [Gross Margin vs PY pp]
+			        VAR Tone = SWITCH(TRUE(), ISBLANK(Growth), "#77777A", Growth < 0, "#E63946", "#1A9E5C")
+			        VAR GrowthTxt = IF(ISBLANK(Growth), "new", IF(Growth < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Growth), "0.0", "en-US") & " pp")
+			        RETURN
+			            "<g transform='translate(0 " & (411 + 36 * (Place - 1)) & ")'><circle cx='37' cy='0' r='13.5' fill='" & IF(Place = 1, "#E63946", "#F0F0EC") & "'/>"
+			                & "<text x='37' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & IF(Place = 1, "#FFFFFF", "#111111") & "'>" & Place & "</text>"
+			                & "<text x='62' y='6' font-size='18' font-weight='" & IF(Place = 1, "700", "400") & "' fill='#111111'>" & SUBSTITUTE(SUBSTITUTE(ThisName, "&", "&amp;"), "<", "&lt;") & "</text>"
+			                & "<text x='316' y='6' font-size='18' font-weight='700' text-anchor='end' fill='#111111'>" & FORMAT(ThisValue, "0.0%", "en-US") & "</text>"
+			                & "<rect x='336' y='-12' width='90' height='24' rx='12' fill='" & Tone & "' fill-opacity='0.12' stroke='" & Tone & "' stroke-opacity='0.25'/>"
+			                & "<text x='381' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & Tone & "'>" & GrowthTxt & "</text></g>",
+			        "",
+			        [@Value], DESC
+			    )
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 520' width='450' height='520' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='448' height='518' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='36' font-size='15' font-weight='600' fill='#77777A'>GROSS MARGIN</text>"
+			        & "<text x='426' y='36' font-size='14' font-weight='700' text-anchor='end' fill='#E63946'>" & BestTxt & "</text>"
+			        & "<text x='22' y='93' font-size='50' font-weight='700' fill='#111111'>" & FORMAT(Total, "0.0%", "en-US") & "</text>"
+			        & "<text x='24' y='128' font-size='16' font-weight='700' fill='" & DiffColor & "'>" & DiffTxt & "</text>"
+			        & "<rect x='24' y='348' width='402' height='2' fill='#E8E8E4'/>"
+			        & "<g font-size='14' font-weight='600' fill='#77777A'><text x='24' y='378'>BEST MARGIN CATEGORIES</text><text x='426' y='378' text-anchor='end'>VS " & PrevYear & "</text></g>"
+			        & IF(ISEMPTY(TopThree), "<text x='24' y='417' font-size='16' fill='#77777A'>Nothing in this selection</text>", ListRows) & "</svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: ebfa206d-1d72-43b8-92ba-ea643c50c50c
+		dataCategory: ImageUrl
+
+	/// Chart column: all 12 months, whatever the Month filter says
+	measure 'Avg Order Value by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Avg Order Value], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: \$#,0.00
+		displayFolder: 5 Helpers
+		lineageTag: 6d9b34ff-5b41-42a5-8614-8787987ba230
+
+	measure 'Avg Order Value PY by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Avg Order Value PY], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: \$#,0.00
+		displayFolder: 5 Helpers
+		lineageTag: fbf4b950-b1fe-44cf-b73c-44085851a37a
+
+	measure 'Avg Order Value Change by Month' =
+			VAR MonthNo = SELECTEDVALUE(Months[Month No])
+			RETURN
+			    IF(
+			        NOT ISBLANK(MonthNo),
+			        CALCULATE([Avg Order Value vs PY %], REMOVEFILTERS('Date'[Month], 'Date'[Month No], 'Date'[Month Letter], 'Date'[Month Start]), 'Date'[Month No] = MonthNo)
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Helpers
+		lineageTag: fff19346-0d21-4f7b-a044-ce9fcd16dfcc
+
+	/// Value of the best month on the chart
+	measure 'Avg Order Value Peak' = MAXX(ALL(Months), [Avg Order Value by Month])
+		formatString: \$#,0.00
+		displayFolder: 5 Helpers
+		lineageTag: dbd1cf21-478e-4ed5-8384-18ac59592d5e
+
+	/// The selected month, or the best month when none is selected
+	measure 'Avg Order Value Is Red' =
+			VAR Amount = [Avg Order Value by Month]
+			VAR Picked = [Selected Month No]
+			RETURN
+			    NOT ISBLANK(Amount) && IF(ISBLANK(Picked), Amount = [Avg Order Value Peak], SELECTEDVALUE(Months[Month No]) = Picked)
+		displayFolder: 5 Helpers
+		lineageTag: ad04f24d-7464-4c58-a562-91f57759e091
+
+	/// Selected or best month is red, the rest are gray
+	measure 'Avg Order Value Bar Color' = IF([Avg Order Value Is Red], "#E63946", "#D6D6D2")
+		displayFolder: 5 Helpers
+		lineageTag: d84dc97a-2ff3-4d09-930e-c56d3337b695
+
+	/// Only the red month has a label
+	measure 'Avg Order Value Bar Label' =
+			VAR Amount = [Avg Order Value by Month]
+			RETURN
+			    IF([Avg Order Value Is Red], FORMAT(Amount, "$#,0", "en-US"))
+		displayFolder: 5 Helpers
+		lineageTag: c95a9b24-b4f8-4c2c-acec-eced4d30e261
+
+	measure 'Avg Order Value Label Color' = IF([Avg Order Value Is Red], "#E63946", "#FFFFFF00")
+		displayFolder: 5 Helpers
+		lineageTag: 5503aa1f-fded-4875-b681-501f27ab87da
+
+	/// The axis starts at 0; the extra 17% is room for the label
+	measure 'Avg Order Value Axis End' = [Avg Order Value Peak] * 1.17
+		formatString: \$#,0.00
+		displayFolder: 5 Helpers
+		lineageTag: 060392f0-a08c-4075-b797-bc9eb78676ff
+
+	/// Avg Order Value card: frame, numbers and top 3
+	measure 'SVG Avg Order Value Card' =
+			VAR Total = [Avg Order Value] + 0
+			VAR Diff = [Avg Order Value vs PY %]
+			VAR PrevYear = MAX('Date'[Year]) - 1
+			VAR ByMonth = ADDCOLUMNS(VALUES('Date'[Month No]), "@Value", [Avg Order Value])
+			VAR BestNo = MAXX(TOPN(1, FILTER(ByMonth, NOT ISBLANK([@Value])), [@Value], DESC, 'Date'[Month No], ASC), 'Date'[Month No])
+			VAR Picked = [Selected Month No]
+			VAR BestTxt = IF(NOT ISBLANK(Picked), "Selected: " & FORMAT(DATE(2000, Picked, 1), "MMM", "en-US"), IF(NOT ISBLANK(BestNo), "Best month: " & FORMAT(DATE(2000, BestNo, 1), "MMM", "en-US")))
+			VAR DiffTxt = IF(ISBLANK(Diff), "no " & PrevYear & " data", IF(Diff < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Diff), "0.0%", "en-US") & " vs " & PrevYear)
+			VAR DiffColor = SWITCH(TRUE(), ISBLANK(Diff), "#77777A", Diff < 0, "#E63946", "#1A9E5C")
+			VAR Everyone = ADDCOLUMNS(VALUES(Sales[Channel]), "@Value", [Avg Order Value])
+			VAR TopThree = TOPN(3, FILTER(Everyone, NOT ISBLANK([@Value])), [@Value], DESC, Sales[Channel], ASC)
+			VAR ListRows =
+			    CONCATENATEX(
+			        TopThree,
+			        VAR ThisValue = [@Value]
+			        VAR ThisName = Sales[Channel]
+			        VAR Place = COUNTROWS(FILTER(TopThree, [@Value] > ThisValue || ([@Value] = ThisValue && Sales[Channel] < ThisName))) + 1
+			        VAR Growth = [Avg Order Value vs PY %]
+			        VAR Tone = SWITCH(TRUE(), ISBLANK(Growth), "#77777A", Growth < 0, "#E63946", "#1A9E5C")
+			        VAR GrowthTxt = IF(ISBLANK(Growth), "new", IF(Growth < 0, UNICHAR(9660) & " " & UNICHAR(8722), UNICHAR(9650) & " +") & FORMAT(ABS(Growth), "0.0%", "en-US"))
+			        RETURN
+			            "<g transform='translate(0 " & (411 + 36 * (Place - 1)) & ")'><circle cx='37' cy='0' r='13.5' fill='" & IF(Place = 1, "#E63946", "#F0F0EC") & "'/>"
+			                & "<text x='37' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & IF(Place = 1, "#FFFFFF", "#111111") & "'>" & Place & "</text>"
+			                & "<text x='62' y='6' font-size='18' font-weight='" & IF(Place = 1, "700", "400") & "' fill='#111111'>" & SUBSTITUTE(SUBSTITUTE(ThisName, "&", "&amp;"), "<", "&lt;") & "</text>"
+			                & "<text x='316' y='6' font-size='18' font-weight='700' text-anchor='end' fill='#111111'>" & FORMAT(ThisValue, "$#,0", "en-US") & "</text>"
+			                & "<rect x='336' y='-12' width='90' height='24' rx='12' fill='" & Tone & "' fill-opacity='0.12' stroke='" & Tone & "' stroke-opacity='0.25'/>"
+			                & "<text x='381' y='5' font-size='14' font-weight='700' text-anchor='middle' fill='" & Tone & "'>" & GrowthTxt & "</text></g>",
+			        "",
+			        [@Value], DESC
+			    )
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 450 520' width='450' height='520' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='448' height='518' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='36' font-size='15' font-weight='600' fill='#77777A'>AVG ORDER VALUE</text>"
+			        & "<text x='426' y='36' font-size='14' font-weight='700' text-anchor='end' fill='#E63946'>" & BestTxt & "</text>"
+			        & "<text x='22' y='93' font-size='50' font-weight='700' fill='#111111'>" & FORMAT(Total, "$#,0", "en-US") & "</text>"
+			        & "<text x='24' y='128' font-size='16' font-weight='700' fill='" & DiffColor & "'>" & DiffTxt & "</text>"
+			        & "<rect x='24' y='348' width='402' height='2' fill='#E8E8E4'/>"
+			        & "<g font-size='14' font-weight='600' fill='#77777A'><text x='24' y='378'>BY CHANNEL</text><text x='426' y='378' text-anchor='end'>VS " & PrevYear & "</text></g>"
+			        & IF(ISEMPTY(TopThree), "<text x='24' y='417' font-size='16' fill='#77777A'>Nothing in this selection</text>", ListRows) & "</svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: f2e6ec75-f072-4b41-a298-21faf51ddcee
+		dataCategory: ImageUrl
+
+	/// Page title, live subtitle and filter frames
+	measure 'SVG Header' =
+			VAR ThisYear = MAX('Date'[Year])
+			VAR Total = [Net Sales] + 0
+			VAR Growth = [Net Sales vs PY %]
+			VAR Gap = [vs Target %]
+			VAR Badge = IF(COUNTROWS(VALUES('Date'[Month])) = 1, UPPER(MAX('Date'[Month])), "FY")
+			VAR GrowthTxt = IF(NOT ISBLANK(Growth), IF(Growth < 0, ", down " & UNICHAR(8722), ", up +") & FORMAT(ABS(Growth), "0.0%", "en-US") & " on " & (ThisYear - 1))
+			VAR GapTxt = IF(NOT ISBLANK(Gap), " and " & IF(Gap < 0, UNICHAR(8722), "+") & FORMAT(ABS(Gap), "0.0%", "en-US") & IF(Gap < 0, " below target", " above target"))
+			VAR Subtitle = "Net sales " & SWITCH(TRUE(), Total >= 999500, FORMAT(Total / 1000000, "$0.00", "en-US") & "M", Total >= 1000, FORMAT(Total / 1000, "$0", "en-US") & "K", FORMAT(Total, "$0", "en-US")) & GrowthTxt & GapTxt & ".  Built from " & [Files Loaded] & " monthly Excel files."
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1848 80' width='1848' height='80' font-family='Segoe UI, sans-serif'>"
+			        & "<text x='0' y='38' font-size='40' font-weight='700' fill='#111111'>SALES " & ThisYear & "</text>"
+			        & "<rect x='232' y='7' width='66' height='36' rx='7' fill='#E63946'/><text x='265' y='31' font-size='17' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & Badge & "</text>"
+			        & "<text x='0' y='69' font-size='17' fill='#77777A'>" & Subtitle & "</text>"
+			        & "<g fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'><rect x='1052' y='9' width='189' height='44' rx='9'/><rect x='1254' y='9' width='189' height='44' rx='9'/><rect x='1456' y='9' width='189' height='44' rx='9'/><rect x='1658' y='9' width='189' height='44' rx='9'/></g>"
+			        & "<g font-size='14' fill='#77777A'><text x='1066' y='36'>Region</text><text x='1268' y='36'>Channel</text><text x='1470' y='36'>Category</text><text x='1672' y='36'>Month</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: 52ff05f9-83ef-4b6b-b275-bfd77ab124cf
+		dataCategory: ImageUrl
+
+	/// Visible part of each waterfall column
+	measure 'Step Amount' = SWITCH(SELECTEDVALUE(Steps[Step No]), 1, [List Price Sales], 2, [Discounts], 3, [Net Sales], 4, [Cost], 5, [Gross Profit])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: 791a557a-2702-46d4-b31b-5b4f3417ea2d
+
+	/// Invisible part that lifts Discounts and Cost
+	measure 'Step Base' = SWITCH(SELECTEDVALUE(Steps[Step No]), 2, [Net Sales], 4, [Gross Profit])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: a9bd2824-23aa-4e26-a85f-080547049ada
+
+	/// Invisible part on top that holds the label
+	measure 'Step Label Space' = IF(NOT ISBLANK([Step Amount]), CALCULATE([List Price Sales], REMOVEFILTERS(Steps)) * 0.1)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: 01b0e9b6-ebac-40dc-a867-e29541f2c574
+
+	measure 'Step Label' =
+			VAR Amount = [Step Amount]
+			RETURN
+			    SWITCH(TRUE(), Amount >= 999500, FORMAT(Amount / 1000000, "$0.00", "en-US") & "M", Amount >= 1000, FORMAT(Amount / 1000, "$0", "en-US") & "K", FORMAT(Amount, "$0", "en-US"))
+		displayFolder: 5 Helpers
+		lineageTag: fa08002b-31f4-404a-bfa2-a7892d2d49f1
+
+	/// List price and Net sales columns
+	measure 'Step Black' = IF(SELECTEDVALUE(Steps[Step No]) IN {1, 3}, [Step Amount])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: 2e280e3b-1c51-40f9-8789-ce6561a98a13
+
+	/// Discounts and Cost columns
+	measure 'Step Gray' = IF(SELECTEDVALUE(Steps[Step No]) IN {2, 4}, [Step Amount])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: 058d4064-45c2-4e5c-a85f-5ed5de434ff4
+
+	/// Gross profit column
+	measure 'Step Red' = IF(SELECTEDVALUE(Steps[Step No]) = 5, [Step Amount])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: c2e4433f-72ec-4a13-9103-9d2e84df6a8f
+
+	measure 'Step Label Color' = IF(SELECTEDVALUE(Steps[Step No]) = 5, "#E63946", "#111111")
+		displayFolder: 5 Helpers
+		lineageTag: 965679df-0ce0-43fe-bc51-9338ecc11b9e
+
+	/// Frame, title and live discount share
+	measure 'SVG Money Panel' =
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 400' width='620' height='400' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='618' height='398' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='40' font-size='22' font-weight='700' fill='#111111'>Where the money goes</text>"
+			        & "<text x='24' y='64' font-size='15' fill='#77777A'>list price " & UNICHAR(8594) & " discounts " & UNICHAR(8594) & " net sales " & UNICHAR(8594) & " cost " & UNICHAR(8594) & " gross profit</text>"
+			        & "<text x='596' y='38' font-size='14' font-weight='700' text-anchor='end' fill='#E63946'>" & FORMAT([Discount %] + 0, "0.0%", "en-US") & " given away in discounts</text>"
+			        & "</svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: 8947f417-5afa-417a-92ea-2aea10d448cf
+		dataCategory: ImageUrl
+
+	/// Actual bar and plan line for every region
+	measure 'SVG Target Panel' =
+			VAR Everyone = FILTER(ADDCOLUMNS(VALUES(Region[Region]), "@Fact", [Net Sales] + 0, "@Plan", [Target Shown]), [@Fact] > 0 || [@Plan] > 0)
+			VAR Regions = COUNTROWS(Everyone)
+			VAR ScaleMax = MAX(MAXX(Everyone, [@Fact]), MAXX(Everyone, [@Plan])) * 1.08
+			VAR RowStep = MIN(70, DIVIDE(280, Regions))
+			VAR Missed = FILTER(Everyone, NOT ISBLANK([@Plan]) && [@Fact] < [@Plan])
+			VAR MissedNo = COUNTROWS(Missed) + 0
+			VAR MissedSum = SUMX(Missed, [@Plan] - [@Fact])
+			VAR Beat = Regions - MissedNo
+			VAR BeatTxt = SWITCH(Beat, 0, ".", 1, "; the other one beat it.", 2, "; the other two beat it.", 3, "; the other three beat it.", "; the others beat it.")
+			VAR Note =
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK([Target Shown]), "The plan is set by region and month only, so it is hidden here.",
+			        MissedNo = 0, IF(Regions = 1, "The region beat its plan.", "Every region beat its plan."),
+			        CONCATENATEX(Missed, SUBSTITUTE(SUBSTITUTE(Region[Region], "&", "&amp;"), "<", "&lt;"), ", ", Region[Region]) & " missed plan by " & SWITCH(TRUE(), MissedSum >= 999500, FORMAT(MissedSum / 1000000, "$0.00", "en-US") & "M", MissedSum >= 1000, FORMAT(MissedSum / 1000, "$0", "en-US") & "K", FORMAT(MissedSum, "$0", "en-US")) & BeatTxt
+			    )
+			VAR Bars =
+			    CONCATENATEX(
+			        Everyone,
+			        VAR Fact = [@Fact]
+			        VAR Plan = [@Plan]
+			        VAR ThisName = Region[Region]
+			        VAR Place = COUNTROWS(FILTER(Everyone, [@Fact] > Fact || ([@Fact] = Fact && Region[Region] < ThisName)))
+			        VAR Gap = DIVIDE(Fact, Plan) - 1
+			        VAR Bad = NOT ISBLANK(Plan) && Fact < Plan
+			        VAR PlanX = FORMAT(123 + 302 * DIVIDE(Plan, ScaleMax), "0", "en-US")
+			        RETURN
+			            "<g transform='translate(0 " & FORMAT(120 + RowStep * Place, "0", "en-US") & ")'><text x='24' y='6' font-size='18' font-weight='700' fill='#111111'>" & SUBSTITUTE(SUBSTITUTE(ThisName, "&", "&amp;"), "<", "&lt;") & "</text>"
+			                & "<rect x='123' y='-13' width='302' height='26' rx='5' fill='#F0F0EC'/>"
+			                & "<rect x='123' y='-13' width='" & FORMAT(302 * DIVIDE(Fact, ScaleMax), "0", "en-US") & "' height='26' rx='5' fill='" & IF(Bad, "#E63946", "#111111") & "'/>"
+			                & IF(NOT ISBLANK(Plan), "<rect x='" & PlanX & "' y='-22' width='5' height='44' rx='2.5' fill='" & IF(Bad, "#111111", "#E63946") & "'/>"
+			                    & "<text x='556' y='-3' font-size='18' font-weight='700' text-anchor='end' fill='" & IF(Bad, "#E63946", "#1A9E5C") & "'>" & IF(Bad, UNICHAR(8722), "+") & FORMAT(ABS(Gap), "0.0%", "en-US") & "</text>")
+			                & "<text x='556' y='" & IF(ISBLANK(Plan), 6, 19) & "' font-size='15' text-anchor='end' fill='#77777A'>" & SWITCH(TRUE(), Fact >= 999500, FORMAT(Fact / 1000000, "$0.00", "en-US") & "M", Fact >= 1000, FORMAT(Fact / 1000, "$0", "en-US") & "K", FORMAT(Fact, "$0", "en-US")) & "</text></g>",
+			        ""
+			    )
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 580 400' width='580' height='400' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='578' height='398' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='40' font-size='22' font-weight='700' fill='#111111'>Target by region</text>"
+			        & "<text x='24' y='64' font-size='15' fill='#77777A'>bar = actual  " & UNICHAR(183) & "  line = target</text>"
+			        & Bars & "<text x='24' y='380' font-size='15' fill='#77777A'>" & Note & "</text></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: 883bd0a1-9404-4bee-ace7-8545144d6e80
+		dataCategory: ImageUrl
+
+	measure 'Product Rank' = IF(NOT ISBLANK([Net Sales]), RANKX(ALLSELECTED(Products), [Net Sales], , DESC))
+		formatString: 0
+		displayFolder: 5 Helpers
+		lineageTag: 1e9e8658-82d8-4763-9a5f-d852ccc058a4
+
+	/// Top 24 products by sales that also sold last year
+	measure 'Product On Chart' = [Product Rank] <= 24 && NOT ISBLANK([Product Rank]) && NOT ISBLANK([Net Sales vs PY %])
+		displayFolder: 5 Helpers
+		lineageTag: 4c454c9c-63f5-4801-9175-9635ac4994ad
+
+	measure 'Product Growth' = IF([Product On Chart], [Net Sales vs PY %])
+		formatString: +0%;-0%;0%
+		displayFolder: 5 Helpers
+		lineageTag: 07200818-84d2-4e7d-8818-a2677a931140
+
+	measure 'Product Margin' = IF([Product On Chart], [Gross Margin %])
+		formatString: 0%
+		displayFolder: 5 Helpers
+		lineageTag: cab5b07d-a21b-4c91-bb5c-633edf7afda2
+
+	measure 'Product Sales' = IF([Product On Chart], [Net Sales])
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: 5 Helpers
+		lineageTag: 089929f8-1c41-49fb-b1bc-7e27175e9ae9
+
+	/// Shown when the mouse is over a bubble
+	measure 'Product Name' = IF([Product On Chart], SELECTEDVALUE(Products[Product]))
+		displayFolder: 5 Helpers
+		lineageTag: 3ef68c72-a1cf-4807-9080-59f8cb8fc8e7
+
+	measure 'Product Color' = IF([Net Sales vs PY %] < 0, "#E63946", "#BDBDB9")
+		displayFolder: 5 Helpers
+		lineageTag: 2efde432-4093-4df6-b6d9-60802e4bbc09
+
+	/// Frame and title
+	measure 'SVG Growth Panel' =
+			VAR PrevYear = MAX('Date'[Year]) - 1
+			VAR SvgAll =
+			    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 616 400' width='616' height='400' font-family='Segoe UI, sans-serif'>"
+			        & "<rect x='1' y='1' width='614' height='398' rx='10' fill='#FFFFFF' stroke='#E8E8E4' stroke-width='1.5'/>"
+			        & "<text x='24' y='40' font-size='22' font-weight='700' fill='#111111'>Growth vs margin</text>"
+			        & "<text x='24' y='64' font-size='15' fill='#77777A'>top 24 products  " & UNICHAR(183) & "  up = margin  " & UNICHAR(183) & "  size = sales</text>"
+			        & "<text x='592' y='38' font-size='14' font-weight='700' text-anchor='end' fill='#E63946'>red = sells less than in " & PrevYear & "</text>"
+			        & "</svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SvgAll, "%", "%25"), "#", "%23")
+		displayFolder: 6 SVG
+		lineageTag: bde4f9e8-2157-4a39-a15f-5c41e5b8b9a3
+		dataCategory: ImageUrl
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 863a9f93-d686-447f-9ec4-73524ff0847c
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Value", 1)
+
